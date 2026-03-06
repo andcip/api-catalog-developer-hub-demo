@@ -1,0 +1,142 @@
+openapi: 3.0.3
+info:
+  title: Shipping API
+  version: 1.0.0
+  description: API per creazione spedizioni e tracciamento.
+servers:
+  - url: https://api.shipping.example.com/v1
+tags:
+  - name: Shipments
+paths:
+  /shipments:
+    post:
+      tags: [Shipments]
+      summary: Crea una spedizione
+      operationId: createShipment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateShipmentRequest'
+      responses:
+        '201':
+          description: Spedizione creata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+  /shipments/{shipmentId}:
+    get:
+      tags: [Shipments]
+      summary: Recupera una spedizione
+      operationId: getShipmentById
+      parameters:
+        - $ref: '#/components/parameters/ShipmentId'
+      responses:
+        '200':
+          description: Dettaglio spedizione
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shipment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /shipments/{shipmentId}/events:
+    get:
+      tags: [Shipments]
+      summary: Elenca eventi di tracking
+      operationId: listShipmentEvents
+      parameters:
+        - $ref: '#/components/parameters/ShipmentId'
+      responses:
+        '200':
+          description: Eventi tracking
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ShipmentEvent'
+components:
+  parameters:
+    ShipmentId:
+      name: shipmentId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    NotFound:
+      description: Spedizione non trovata
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    CreateShipmentRequest:
+      type: object
+      required: [orderId, recipient, address, serviceLevel]
+      properties:
+        orderId:
+          type: string
+          example: ord_102938
+        recipient:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+        serviceLevel:
+          type: string
+          enum: [standard, express, same_day]
+    Shipment:
+      type: object
+      properties:
+        id:
+          type: string
+          example: shp_4bc12a
+        orderId:
+          type: string
+        carrier:
+          type: string
+          example: DHL
+        trackingCode:
+          type: string
+          example: JD0146000038283456
+        status:
+          type: string
+          enum: [created, in_transit, out_for_delivery, delivered, failed]
+        estimatedDeliveryDate:
+          type: string
+          format: date
+    ShipmentEvent:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: string
+        location:
+          type: string
+        notes:
+          type: string
+    Address:
+      type: object
+      required: [street, city, postalCode, country]
+      properties:
+        street:
+          type: string
+        city:
+          type: string
+        postalCode:
+          type: string
+        country:
+          type: string
+          example: IT
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string

@@ -1,0 +1,7 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: payment-platform
+spec:
+  owner: payments-team
+  domain: payments

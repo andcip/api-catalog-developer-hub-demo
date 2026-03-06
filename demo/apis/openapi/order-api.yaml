@@ -1,0 +1,146 @@
+openapi: 3.0.3
+info:
+  title: Order API
+  version: 1.0.0
+  description: API per ciclo di vita ordini e orchestrazione pagamento.
+servers:
+  - url: https://api.orders.example.com/v1
+tags:
+  - name: Orders
+paths:
+  /orders:
+    post:
+      tags: [Orders]
+      summary: Crea un ordine
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Ordine creato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /orders/{orderId}:
+    get:
+      tags: [Orders]
+      summary: Recupera un ordine
+      operationId: getOrderById
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      responses:
+        '200':
+          description: Dettaglio ordine
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /orders/{orderId}/confirm:
+    post:
+      tags: [Orders]
+      summary: Conferma ordine dopo validazione pagamento
+      operationId: confirmOrder
+      parameters:
+        - $ref: '#/components/parameters/OrderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmOrderRequest'
+      responses:
+        '200':
+          description: Ordine confermato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '409':
+          description: Stato ordine non compatibile con la conferma
+components:
+  parameters:
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    NotFound:
+      description: Ordine non trovato
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    CreateOrderRequest:
+      type: object
+      required: [customerId, items, currency]
+      properties:
+        customerId:
+          type: string
+          example: cus_9343
+        currency:
+          type: string
+          example: EUR
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/OrderItem'
+    ConfirmOrderRequest:
+      type: object
+      required: [paymentId]
+      properties:
+        paymentId:
+          type: string
+          example: pay_7f1c9f
+    OrderItem:
+      type: object
+      required: [sku, quantity, unitPrice]
+      properties:
+        sku:
+          type: string
+          example: SKU-BOOK-001
+        quantity:
+          type: integer
+          minimum: 1
+        unitPrice:
+          type: number
+          format: double
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+          example: ord_102938
+        customerId:
+          type: string
+        totalAmount:
+          type: number
+          format: double
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [pending_payment, confirmed, fulfilled, cancelled]
+        createdAt:
+          type: string
+          format: date-time
+        paymentId:
+          type: string
+          nullable: true
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string

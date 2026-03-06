@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: invoice-api
+spec:
+  type: openapi
+  lifecycle: production
+  owner: billing-team
+  system: billing-platform
+  definition:
+    $text: ./openapi/invoice-api.yaml

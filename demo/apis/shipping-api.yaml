@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: shipping-api
+spec:
+  type: openapi
+  lifecycle: production
+  owner: logistics-team
+  system: shipping-platform
+  definition:
+    $text: ./openapi/shipping-api.yaml

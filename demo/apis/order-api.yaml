@@ -1,0 +1,13 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: order-api
+spec:
+  type: openapi
+  lifecycle: production
+  owner: commerce-team
+  system: order-platform
+  dependsOn:
+    - api:payment-api
+  definition:
+    $text: ./openapi/order-api.yaml

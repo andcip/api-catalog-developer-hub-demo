@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: Invoice API
+  version: 1.0.0
+  description: API per emissione e consultazione delle fatture.
+servers:
+  - url: https://api.billing.example.com/v1
+tags:
+  - name: Invoices
+paths:
+  /invoices:
+    post:
+      tags: [Invoices]
+      summary: Crea una fattura
+      operationId: createInvoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInvoiceRequest'
+      responses:
+        '201':
+          description: Fattura creata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /invoices/{invoiceId}:
+    get:
+      tags: [Invoices]
+      summary: Recupera una fattura
+      operationId: getInvoiceById
+      parameters:
+        - $ref: '#/components/parameters/InvoiceId'
+      responses:
+        '200':
+          description: Dettaglio fattura
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /invoices/{invoiceId}/send:
+    post:
+      tags: [Invoices]
+      summary: Invia la fattura al cliente
+      operationId: sendInvoice
+      parameters:
+        - $ref: '#/components/parameters/InvoiceId'
+      responses:
+        '202':
+          description: Invio accodato
+        '409':
+          description: Stato fattura non compatibile con l'invio
+components:
+  parameters:
+    InvoiceId:
+      name: invoiceId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Richiesta non valida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Fattura non trovata
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    CreateInvoiceRequest:
+      type: object
+      required: [customerId, orderId, issueDate, dueDate, lines, currency]
+      properties:
+        customerId:
+          type: string
+          example: cus_9343
+        orderId:
+          type: string
+          example: ord_102938
+        issueDate:
+          type: string
+          format: date
+        dueDate:
+          type: string
+          format: date
+        currency:
+          type: string
+          example: EUR
+        lines:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/InvoiceLine'
+    InvoiceLine:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        description:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+        unitPrice:
+          type: number
+          format: double
+        vatRate:
+          type: number
+          format: double
+          example: 22
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: string
+          example: inv_88ab32
+        customerId:
+          type: string
+        orderId:
+          type: string
+        totalAmount:
+          type: number
+          format: double
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [draft, issued, sent, paid, void]
+        issueDate:
+          type: string
+          format: date
+        dueDate:
+          type: string
+          format: date
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string

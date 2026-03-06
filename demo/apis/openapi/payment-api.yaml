@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+  title: Payment API
+  version: 1.0.0
+  description: API per autorizzazioni, catture e rimborsi dei pagamenti.
+servers:
+  - url: https://api.payments.example.com/v1
+tags:
+  - name: Payments
+  - name: Refunds
+paths:
+  /payments:
+    post:
+      tags: [Payments]
+      summary: Crea un nuovo pagamento
+      operationId: createPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+      responses:
+        '201':
+          description: Pagamento creato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /payments/{paymentId}:
+    get:
+      tags: [Payments]
+      summary: Recupera il dettaglio di un pagamento
+      operationId: getPaymentById
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+      responses:
+        '200':
+          description: Dettaglio pagamento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payments/{paymentId}/capture:
+    post:
+      tags: [Payments]
+      summary: Cattura un pagamento autorizzato
+      operationId: capturePayment
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CapturePaymentRequest'
+      responses:
+        '200':
+          description: Pagamento catturato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '409':
+          description: Stato pagamento non compatibile con la cattura
+  /payments/{paymentId}/refunds:
+    post:
+      tags: [Refunds]
+      summary: Emette un rimborso totale o parziale
+      operationId: createRefund
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRefundRequest'
+      responses:
+        '201':
+          description: Rimborso creato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '422':
+          description: Importo rimborso non valido
+components:
+  parameters:
+    PaymentId:
+      name: paymentId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Identificativo univoco del pagamento
+  responses:
+    BadRequest:
+      description: Richiesta non valida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Risorsa non trovata
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    CreatePaymentRequest:
+      type: object
+      required: [orderId, amount, currency, paymentMethod]
+      properties:
+        orderId:
+          type: string
+          example: ord_102938
+        amount:
+          type: number
+          format: double
+          example: 149.90
+        currency:
+          type: string
+          example: EUR
+        paymentMethod:
+          type: string
+          enum: [card, bank_transfer, wallet]
+        idempotencyKey:
+          type: string
+          example: 5b4e3f8f-9dad-4305-a5f8-3be568d8bdad
+    CapturePaymentRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+          format: double
+          example: 149.90
+    CreateRefundRequest:
+      type: object
+      required: [amount, reason]
+      properties:
+        amount:
+          type: number
+          format: double
+          example: 25.00
+        reason:
+          type: string
+          enum: [customer_request, duplicate, fraud_suspected]
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          example: pay_7f1c9f
+        orderId:
+          type: string
+        amount:
+          type: number
+          format: double
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [authorized, captured, failed, refunded]
+        createdAt:
+          type: string
+          format: date-time
+    Refund:
+      type: object
+      properties:
+        id:
+          type: string
+          example: ref_5591af
+        paymentId:
+          type: string
+        amount:
+          type: number
+          format: double
+        status:
+          type: string
+          enum: [pending, completed, failed]
+        createdAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          example: INVALID_REQUEST
+        message:
+          type: string
+          example: Missing required field amount
