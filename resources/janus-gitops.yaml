@@ -4,7 +4,7 @@ metadata:
   name: developer-hub-gitops
   description: OpenShift GitOps (Argo CD) cluster used to manage developer workloads.
   links:
-    - url: https://argocd-server-janus-argocd{{ cluster_subdomain }}
+    - url: https://argocd-server-janus-argocd.apps.cluster-vfhmk.dynamic.redhatworkshops.io
       title: Developer GitOps
 spec:
   type: dev-service

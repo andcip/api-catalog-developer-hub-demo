@@ -5,7 +5,7 @@ metadata:
   name: gitlab
   description: Git repository and CI platform.
   links:
-    - url: https://{{ gitlab_host }}
+    - url: https://gitlab-gitlab.apps.cluster-vfhmk.dynamic.redhatworkshops.io
       title: GitLab Console
 spec:
   type: dev-service

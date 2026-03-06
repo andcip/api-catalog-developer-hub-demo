@@ -5,7 +5,7 @@ metadata:
   name: developer-hub
   description: An internal developer portal providing a Software Catalog and integrations.
   links:
-    - url: https://backstage-backstage{{ cluster_subdomain }}
+    - url: https://backstage-backstage.apps.cluster-vfhmk.dynamic.redhatworkshops.io
       title: Developer Hub
 spec:
   type: dev-service

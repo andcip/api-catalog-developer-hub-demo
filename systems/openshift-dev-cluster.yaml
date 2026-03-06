@@ -4,7 +4,7 @@ metadata:
   name: dev-cluster-services
   description: Services running on the development OpenShift cluster.
   links:
-    - url: https://console-openshift-console{{ cluster_subdomain }}
+    - url: https://console-openshift-console.apps.cluster-vfhmk.dynamic.redhatworkshops.io
       title: OpenShift Console
 spec:
   owner: group:rhdh

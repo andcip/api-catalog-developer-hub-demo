@@ -5,7 +5,7 @@ metadata:
   name: quay
   description: A container image registry service.
   links:
-    - url: https://{{ quay_host }}
+    - url: https://quay-vfhmk-1.apps.cluster-vfhmk.dynamic.redhatworkshops.io
       title: Quay Console
 spec:
   type: image-registry

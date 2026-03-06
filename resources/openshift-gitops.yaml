@@ -8,7 +8,7 @@ metadata:
     gitlab.com/project-slug: ''
     gitlab.com/project-id: ''
   links:
-  - url: https://argocd-server-openshift-gitops{{ cluster_subdomain }}
+  - url: https://argocd-server-openshift-gitops.apps.cluster-vfhmk.dynamic.redhatworkshops.io
     title: Infrastructure GitOps
 spec:
   type: service
