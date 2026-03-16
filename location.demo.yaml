@@ -4,5 +4,7 @@ metadata:
   name: rhdh-demo-entities
 spec:
   type: url
-  target: ./demo/**/*.yaml
-  
+  targets:
+    - ./demo/domains/*.yaml
+    - ./demo/system/*.yaml
+    - ./demo/apis/*.yaml
